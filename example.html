@@ -1,0 +1,1159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beyonders Domain</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=IM+Fell+English&family=Pirata+One&family=Uncial+Antiqua&family=Rubik+Glitch&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── tokens ── */
+:root{
+  --ink:#f5f0ff;--dim:#b8a6b8;--dim2:#7a6b7f;
+  --mint:#ffd76a;--rose:#ff4d5e;--green:#4ade80;
+  --line:rgba(255,215,106,.14);--line-strong:rgba(255,215,106,.28);
+  --surface:rgba(24,14,30,.72);--surface-2:rgba(34,20,42,.72);--surface-3:rgba(52,30,60,.72);
+  --shadow-1:0 2px 8px rgba(0,0,0,.24);
+  --shadow-2:0 8px 24px rgba(0,0,0,.32);
+  --shadow-3:0 20px 48px rgba(0,0,0,.4);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --ease-io:cubic-bezier(.4,0,.2,1);
+  --shade:.35;color-scheme:dark
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#080510;color:var(--ink);font:400 15px/1.5 Outfit,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+
+/* ── backgrounds ── */
+#bg,#sky,#snow,#veil{position:fixed;inset:0;width:100%;height:100%}
+#bg{background:
+  radial-gradient(circle at 20% 20%,#8c1c2c,transparent 45%),
+  radial-gradient(circle at 80% 75%,#0f6b45,transparent 45%),
+  radial-gradient(circle at 75% 10%,#1c3b72,transparent 40%);
+  background-size:160% 160%;animation:aurora 24s var(--ease-io) infinite alternate}
+#bg.on{background-size:cover;background-position:center;animation:none}
+#bg.on::after{content:"";position:absolute;inset:0;background:rgba(8,6,14,var(--shade))}
+@keyframes aurora{from{background-position:0% 0%}to{background-position:100% 100%}}
+#snow{pointer-events:none;z-index:5}
+#lights{position:fixed;top:0;left:0;right:0;height:12px;pointer-events:none;z-index:6;
+  background:
+    radial-gradient(circle at 10px 6px,#ff4d5e 4px,transparent 5px) 0 0/80px 12px,
+    radial-gradient(circle at 30px 6px,#ffd76a 4px,transparent 5px) 0 0/80px 12px,
+    radial-gradient(circle at 50px 6px,#4dff9a 4px,transparent 5px) 0 0/80px 12px,
+    radial-gradient(circle at 70px 6px,#5ab4ff 4px,transparent 5px) 0 0/80px 12px;
+  animation:twinkle 1.2s ease-in-out infinite alternate}
+@keyframes twinkle{to{filter:brightness(1.7) hue-rotate(40deg)}}
+
+/* ── layout ── */
+#app{position:relative;display:grid;grid-template-columns:320px 1fr;grid-template-rows:100%;
+  gap:20px;height:100dvh;max-width:1280px;margin:auto;padding:20px 20px 16px}
+aside,main{
+  background:linear-gradient(180deg,rgba(34,18,42,.72),rgba(20,12,26,.72));
+  backdrop-filter:blur(16px) saturate(140%);
+  -webkit-backdrop-filter:blur(16px) saturate(140%);
+  border:1px solid var(--line);border-radius:24px;overflow:hidden;min-height:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),var(--shadow-3);
+  animation:enter .6s var(--ease) backwards}
+main{animation-delay:.08s}
+@keyframes enter{from{opacity:0;translate:0 20px}}
+
+/* ── sidebar ── */
+aside{display:flex;flex-direction:column}
+h1{font:700 1.8rem/1.2 "Cinzel Decorative",serif;padding:24px 20px 8px;text-align:center;color:#fff;
+  text-shadow:0 0 10px var(--mint),0 0 30px var(--rose);letter-spacing:.02em}
+h1 .ch{display:inline-block;animation:wave 2.4s ease-in-out infinite;animation-delay:calc(var(--i) * .08s)}
+@keyframes wave{50%{translate:0 -5px}}
+.merry{text-align:center;color:var(--mint);padding:0 20px 14px;font-size:.85rem;letter-spacing:.16em;text-transform:uppercase;opacity:.85}
+#searchWrap{position:relative;padding:0 14px 10px}
+#search{width:100%;font:inherit;color:var(--ink);background:rgba(0,0,0,.32);
+  border:1px solid var(--line);border-radius:12px;padding:10px 14px 10px 36px;font-size:.9rem;
+  transition:border-color .2s,box-shadow .2s}
+#search::placeholder{color:var(--dim2)}
+#search:focus{outline:none;border-color:var(--line-strong);box-shadow:0 0 0 3px rgba(255,215,106,.12)}
+#searchWrap::before{content:"🔍";position:absolute;left:24px;top:50%;translate:0 -50%;font-size:.85rem;opacity:.5;pointer-events:none}
+#list{flex:1;overflow-y:auto;padding:4px 10px 8px;scrollbar-width:thin;scrollbar-color:rgba(140,28,44,.5) transparent}
+#list::-webkit-scrollbar{width:6px}
+#list::-webkit-scrollbar-thumb{background:rgba(140,28,44,.5);border-radius:3px}
+.who{display:flex;gap:12px;align-items:center;width:100%;margin:2px 0;padding:10px 12px;
+  background:transparent;border:1px solid transparent;border-radius:14px;text-align:left;
+  cursor:pointer;transition:background .15s,border-color .15s,transform .15s var(--ease);position:relative}
+.who:hover{background:rgba(255,255,255,.04);transform:translateX(2px)}
+.who[aria-current=true]{background:linear-gradient(100deg,rgba(184,31,54,.4),rgba(15,107,69,.3));border-color:var(--line-strong)}
+.who span:last-child{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.who b{font-weight:500;font-size:.95rem}
+.who small{color:var(--dim);font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who .unread{position:absolute;top:50%;right:12px;translate:0 -50%;background:var(--mint);color:#2a0d14;
+  font-size:.72rem;font-weight:600;padding:1px 7px;border-radius:10px;min-width:20px;text-align:center;
+  box-shadow:0 0 12px rgba(255,215,106,.5)}
+.orb,#orb{flex:none;width:42px;height:42px;border-radius:50%;
+  background:conic-gradient(var(--a,#000),var(--rose),var(--mint),var(--a,#000));
+  box-shadow:0 0 14px var(--a,rgba(255,215,106,.4));transition:box-shadow .3s}
+.pic{background-size:cover!important;background-position:center!important}
+.wa{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 14px 14px;padding:11px 14px;
+  border-radius:12px;background:rgba(31,170,83,.12);color:var(--green);text-decoration:none;
+  font-size:.85rem;font-weight:500;letter-spacing:.02em;
+  border:1px solid rgba(31,170,83,.24);transition:background .2s,border-color .2s;flex:none}
+.wa:hover{background:rgba(31,170,83,.22);border-color:rgba(31,170,83,.42)}
+.wa img{width:18px;height:18px;filter:brightness(0) saturate(100%) invert(80%) sepia(30%) saturate(600%) hue-rotate(75deg)}
+
+/* ── main ── */
+main{display:flex;flex-direction:column;position:relative}
+header{display:flex;gap:14px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line);flex:none}
+#back{display:none;flex:none;width:36px;height:36px;padding:0;border-radius:50%;background:var(--surface);border:1px solid var(--line);font-size:1.1rem}
+.whoamt{flex:1;min-width:0}
+#name{font:400 1.35rem/1.2 "IM Fell English",serif;color:var(--ink);margin:0}
+#status{font-size:.78rem;color:var(--dim);margin-top:2px;display:flex;align-items:center;gap:6px}
+#status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);flex:none}
+#status.typing::before{background:var(--mint);box-shadow:0 0 8px var(--mint);animation:pulseDot 1s ease-in-out infinite}
+@keyframes pulseDot{50%{opacity:.4}}
+#menuButton{flex:none;padding:8px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);
+  font-size:.88rem;color:var(--dim);transition:background .2s,color .2s,border-color .2s}
+#menuButton:hover{background:var(--surface-3);color:var(--ink);border-color:var(--line-strong)}
+
+#log{flex:1;min-height:0;overflow-y:auto;padding:24px 20px;display:flex;flex-direction:column;gap:6px;
+  scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:rgba(140,28,44,.5) transparent}
+#log::-webkit-scrollbar{width:8px}
+#log::-webkit-scrollbar-thumb{background:rgba(140,28,44,.5);border-radius:4px}
+#log::-webkit-scrollbar-thumb:hover{background:rgba(140,28,44,.7)}
+.dateDivider{align-self:stretch;text-align:center;color:var(--dim2);font-size:.75rem;letter-spacing:.14em;
+  text-transform:uppercase;margin:14px 0 6px;position:relative}
+.dateDivider::before,.dateDivider::after{content:"";position:absolute;top:50%;width:36%;height:1px;background:var(--line)}
+.dateDivider::before{left:0}.dateDivider::after{right:0}
+.msg{position:relative;align-self:flex-start;max-width:min(75%,560px);padding:11px 16px;font-size:1rem;
+  border-radius:18px 18px 18px 4px;background:rgba(22,44,34,.82);border:1px solid var(--line);
+  overflow-wrap:anywhere;word-break:break-word;line-height:1.45}
+.msg.me{align-self:flex-end;border-color:transparent;border-radius:18px 18px 4px 18px;
+  background:linear-gradient(120deg,#b81f36,#7d1427);box-shadow:0 4px 16px rgba(184,31,54,.32)}
+.msg time{display:block;font-size:.68rem;opacity:.55;text-align:right;margin-top:4px;letter-spacing:.03em}
+.msg .msgactions{position:absolute;top:-14px;right:8px;display:flex;gap:4px;opacity:0;
+  transition:opacity .15s;pointer-events:none}
+.msg:hover .msgactions,.msg:focus-within .msgactions{opacity:1;pointer-events:auto}
+.msg .msgbtn{width:26px;height:26px;padding:0;border-radius:8px;background:var(--surface-3);
+  border:1px solid var(--line-strong);color:var(--ink);font-size:.75rem;
+  display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-1);cursor:pointer}
+.msg .msgbtn:hover{background:var(--mint);color:#2a0d14}
+.msg .retry{margin-top:6px;font-size:.8rem;padding:4px 10px;border-radius:8px;
+  background:rgba(255,77,94,.16);border:1px solid rgba(255,77,94,.32);color:#ffb0b6;cursor:pointer;
+  transition:background .2s}
+.msg .retry:hover{background:rgba(255,77,94,.3)}
+@media(hover:none){.msg .msgactions{opacity:1;pointer-events:auto}}
+.msg.new{animation:pop .4s var(--ease)}
+@keyframes pop{from{opacity:0;translate:0 12px;scale:.96;filter:blur(4px)}}
+.msg.new .word{animation:wordIn .28s var(--ease) both}
+@keyframes wordIn{from{opacity:0;filter:blur(3px);translate:0 4px}to{opacity:1;filter:blur(0);translate:0 0}}
+.dots{display:inline-flex;align-items:center;gap:8px}
+.dots i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mint);animation:wave 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}
+.dots i:nth-child(3){animation-delay:.3s}
+.dots .typingText{color:var(--dim);font-size:.85rem;margin-left:4px;font-style:italic}
+.word,.ch{display:inline-block}
+.ch{min-width:.28em}
+#app.fixed .msg .ch,#app.fixed #text{font-family:var(--chosen),sans-serif!important}
+
+#scrollDown{position:absolute;bottom:96px;right:22px;width:42px;height:42px;border-radius:50%;
+  background:var(--surface-2);border:1px solid var(--line-strong);color:var(--mint);font-size:1.15rem;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow-2);
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s var(--ease),background .2s;z-index:3}
+#scrollDown.show{opacity:1;pointer-events:auto}
+#scrollDown:hover{transform:translateY(-2px);background:var(--surface-3)}
+#scrollDown .badge{position:absolute;top:-4px;right:-4px;background:var(--rose);color:#fff;font-size:.7rem;
+  font-weight:600;padding:1px 6px;border-radius:10px;min-width:18px;text-align:center}
+
+form{display:flex;gap:8px;padding:14px 16px;border-top:1px solid var(--line);align-items:flex-end;flex:none}
+#text{flex:1;min-width:0;font:inherit;color:var(--ink);background:rgba(0,0,0,.36);
+  border:1px solid var(--line);border-radius:20px;padding:12px 16px;resize:none;
+  max-height:144px;min-height:44px;line-height:1.4;font-size:.95rem;
+  transition:border-color .2s,box-shadow .2s}
+#text::placeholder{color:var(--dim2)}
+#text:focus{outline:none;border-color:var(--line-strong);box-shadow:0 0 0 3px rgba(255,215,106,.12)}
+.send{background:var(--mint);color:#2a0d14;font-weight:600;border-radius:20px;padding:0 22px;
+  height:44px;border:none;cursor:pointer;font-size:.95rem;letter-spacing:.02em;
+  box-shadow:0 4px 14px rgba(255,215,106,.35);transition:background .2s,transform .2s var(--ease),box-shadow .2s;flex:none}
+.send:hover{background:#ffe9a8;box-shadow:0 6px 20px rgba(255,215,106,.5)}
+.send:active{transform:scale(.97)}
+
+/* ── buttons (global) ── */
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+
+/* ── settings panel ── */
+#veil{background:rgba(6,2,10,.7);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .3s;z-index:6}
+#panel{position:fixed;z-index:7;top:14px;bottom:14px;right:14px;width:min(370px,calc(100vw - 28px));
+  display:flex;flex-direction:column;
+  background:linear-gradient(165deg,#3d1420 0%,#140c1a 45%,#0a2a1e 100%);
+  border:1px solid var(--line-strong);box-shadow:0 0 60px rgba(184,31,54,.3),var(--shadow-3);
+  border-radius:24px;translate:calc(100% + 60px) 0;transition:translate .45s var(--ease);overflow:hidden}
+body.menu #panel{translate:0 0}
+body.menu #veil{opacity:1;pointer-events:auto}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;
+  font:700 1.15rem "Cinzel Decorative",serif;color:var(--mint);letter-spacing:.04em;
+  border-bottom:1px solid var(--line);flex:none}
+#close{font:300 1.5rem Outfit,sans-serif;width:38px;height:38px;padding:0;border-radius:50%;
+  background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink);
+  display:flex;align-items:center;justify-content:center;transition:background .2s,transform .2s}
+#close:hover{background:rgba(255,77,94,.2);transform:rotate(90deg)}
+.body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;
+  scrollbar-width:thin;scrollbar-color:rgba(140,28,44,.4) transparent}
+.body::-webkit-scrollbar{width:6px}
+.body::-webkit-scrollbar-thumb{background:rgba(140,28,44,.4);border-radius:3px}
+#hero{flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0 4px;
+  font:400 1.4rem "IM Fell English",serif;color:var(--ink)}
+#heroOrb{width:88px;height:88px;border:2px solid rgba(255,255,255,.15)}
+.group{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px;
+  border-radius:16px;background:rgba(255,255,255,.04);
+  border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  translate:30px 0;opacity:0;transition:translate .38s var(--ease),opacity .38s}
+body.menu .group{translate:0 0;opacity:1}
+body.menu .group:nth-of-type(2){transition-delay:.06s}
+body.menu .group:nth-of-type(3){transition-delay:.12s}
+body.menu .group:nth-of-type(4){transition-delay:.18s}
+body.menu .group:nth-of-type(5){transition-delay:.24s}
+.group h3,.wide{grid-column:1/-1}
+h3{font-size:.82rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mint);
+  padding-bottom:2px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.group button{border:0;background:rgba(255,255,255,.08);padding:11px 14px;border-radius:10px;
+  font-size:.88rem;color:var(--ink);transition:background .2s,transform .2s var(--ease)}
+.group button:hover{background:linear-gradient(120deg,#b81f36,#0f6b45);transform:translateY(-1px)}
+#tiles{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#tiles button{font-size:1.35rem;padding:10px 4px;line-height:1.15;min-width:0;border-radius:10px}
+#tiles small{display:block;font:400 .62rem Outfit,sans-serif;opacity:.65;margin-top:2px;
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#tiles button[aria-pressed=true]{background:var(--mint);color:#2a0d14}
+#tiles button[aria-pressed=true] small{opacity:.75}
+label.wide{display:flex;gap:10px;align-items:center;font-size:.85rem;color:var(--dim);
+  cursor:pointer;padding:4px 0}
+input[type=range]{flex:1;accent-color:var(--mint)}
+
+/* ── confirm modal ── */
+.modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.modal.open{opacity:1;pointer-events:auto}
+.modal-backdrop{position:absolute;inset:0;background:rgba(6,2,10,.75);backdrop-filter:blur(6px)}
+.modal-content{position:relative;max-width:380px;width:calc(100% - 40px);padding:22px;
+  background:linear-gradient(165deg,rgba(58,24,36,.96),rgba(20,12,26,.96));
+  border:1px solid var(--line-strong);border-radius:20px;box-shadow:var(--shadow-3);
+  transform:scale(.94);transition:transform .25s var(--ease)}
+.modal.open .modal-content{transform:scale(1)}
+.modal-content h3{font:500 1.15rem "IM Fell English",serif;color:var(--ink);border:0;
+  text-transform:none;letter-spacing:0;margin-bottom:8px;padding:0}
+.modal-content p{font-size:.92rem;color:var(--dim);line-height:1.5;margin-bottom:18px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end}
+.modal-actions button{padding:10px 18px;border-radius:10px;font-size:.9rem;font-weight:500;
+  border:1px solid var(--line);background:rgba(255,255,255,.06);transition:background .2s,transform .2s}
+.btn-danger{background:rgba(255,77,94,.2)!important;border-color:rgba(255,77,94,.4)!important;color:#ffb0b6!important}
+.btn-danger:hover{background:rgba(255,77,94,.34)!important}
+.btn-primary{background:var(--mint)!important;color:#2a0d14!important;border-color:transparent!important;font-weight:600!important}
+.btn-primary:hover{background:#ffe9a8!important}
+.modal-actions button:active{transform:scale(.97)}
+
+/* ── toasts ── */
+#toasts{position:fixed;bottom:24px;left:50%;translate:-50% 0;z-index:60;
+  display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{padding:10px 18px;border-radius:12px;background:var(--surface-3);
+  border:1px solid var(--line-strong);color:var(--ink);font-size:.88rem;font-weight:500;
+  box-shadow:var(--shadow-2);opacity:0;translate:0 10px;
+  transition:opacity .3s,translate .3s var(--ease);backdrop-filter:blur(8px)}
+.toast.show{opacity:1;translate:0 0}
+.toast.success{border-color:rgba(74,222,128,.4);color:var(--green)}
+.toast.error{border-color:rgba(255,77,94,.4);color:#ffb0b6}
+
+/* ── intro ── */
+#intro{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:12px;padding:20px;cursor:pointer;
+  background:radial-gradient(circle at 50% 35%,#2a0d1e 0%,#0a0208 72%);
+  font-family:"Cinzel Decorative",serif;text-align:center;overflow:hidden}
+#intro.leaving{animation:introOut .65s var(--ease) forwards}
+@keyframes introOut{to{opacity:0;visibility:hidden}}
+#intro .flurry{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#intro .flake{position:absolute;top:-5%;color:#fff;font-size:.7rem;opacity:.5;
+  animation:fall linear infinite;user-select:none}
+@keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
+#intro .stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}
+#intro .dragon{font-size:clamp(4.5rem,14vw,9rem);line-height:1;
+  filter:drop-shadow(0 0 18px var(--mint)) drop-shadow(0 0 50px var(--rose));
+  animation:dragonFly 1.8s var(--ease) both,dragonBob 1.6s ease-in-out 1.8s infinite}
+#intro .trail{display:flex;gap:14px;font-size:clamp(1.4rem,4vw,2.2rem);
+  filter:drop-shadow(0 0 12px rgba(255,215,106,.55))}
+#intro .trail span{display:inline-block;opacity:0;
+  animation:followIn .45s var(--ease) both;animation-delay:calc(1.1s + var(--i) * .14s)}
+#intro .welcome{margin-top:14px;color:var(--mint);font-size:clamp(.85rem,2.4vw,1.2rem);
+  letter-spacing:.32em;text-transform:uppercase;font-weight:700;
+  text-shadow:0 0 10px var(--mint),0 0 26px var(--rose);opacity:0;
+  animation:riseIn .7s ease both;animation-delay:1.8s}
+#intro .domain{color:#fff;font-size:clamp(1.9rem,6.5vw,3.6rem);letter-spacing:.03em;
+  text-shadow:0 0 12px var(--mint),0 0 34px var(--rose);opacity:0;
+  animation:riseIn .8s ease both;animation-delay:2.1s}
+#intro .sub{color:var(--dim);font-family:Outfit,sans-serif;font-size:.8rem;
+  letter-spacing:.34em;text-transform:uppercase;opacity:0;
+  animation:riseIn .8s ease both;animation-delay:2.5s}
+#intro .cta{margin-top:20px;color:var(--mint);font-family:Outfit,sans-serif;
+  font-size:.72rem;letter-spacing:.26em;text-transform:uppercase;font-weight:600;
+  padding:9px 20px;border-radius:99px;border:1px solid rgba(255,215,106,.3);
+  background:rgba(255,215,106,.06);opacity:0;
+  animation:riseIn .6s ease both,ctaPulse 2s ease-in-out 3.3s infinite;
+  animation-delay:3s,3.3s}
+@keyframes dragonFly{
+  0%{translate:0 -70vh;scale:.3;rotate:-22deg;opacity:0}
+  25%{opacity:1}
+  60%{rotate:6deg}
+  100%{translate:0 0;scale:1;rotate:0deg;opacity:1}
+}
+@keyframes dragonBob{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes followIn{from{opacity:0;translate:0 -32px;scale:.4;rotate:-24deg}
+  to{opacity:1;translate:0 0;scale:1;rotate:0}}
+@keyframes riseIn{from{opacity:0;translate:0 18px;filter:blur(8px)}
+  to{opacity:1;translate:0 0;filter:blur(0)}}
+@keyframes ctaPulse{50%{opacity:.55;transform:scale(1.03)}}
+
+/* ── responsive ── */
+@media(max-width:760px){
+  #app{grid-template-columns:1fr;gap:0;padding:12px 8px 8px}
+  main,.open aside{display:none}
+  .open main{display:flex}
+  #back{display:flex}
+  aside{grid-column:1/-1}
+  #name{font-size:1.15rem}
+  #log{padding:16px 14px}
+  .msg{max-width:82%}
+  #panel{width:calc(100vw - 20px);top:10px;bottom:10px;right:10px}
+  #scrollDown{bottom:88px;right:14px}
+  #heroOrb{width:76px;height:76px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+
+/* =========================================================
+   BEYONDERS DOMAIN — PREMIUM COSMIC REDESIGN
+   Existing IDs, controls and application logic are preserved.
+   ========================================================= */
+:root{
+  --ink:#f4f1ff;
+  --dim:#a6a1bd;
+  --dim2:#77718f;
+  --mint:#b9a2ff;
+  --rose:#8b5cf6;
+  --green:#72e6c1;
+  --line:rgba(190,170,255,.13);
+  --line-strong:rgba(190,170,255,.30);
+  --surface:rgba(15,14,31,.78);
+  --surface-2:rgba(25,22,48,.86);
+  --surface-3:rgba(39,33,69,.94);
+  --shadow-1:0 3px 12px rgba(0,0,0,.22);
+  --shadow-2:0 12px 34px rgba(0,0,0,.30);
+  --shadow-3:0 24px 70px rgba(0,0,0,.42);
+  color-scheme:dark;
+}
+body{background:#080711;color:var(--ink);font-family:Outfit,Inter,system-ui,sans-serif}
+#bg{background:
+  radial-gradient(ellipse at 12% 12%,rgba(100,65,190,.30),transparent 42%),
+  radial-gradient(ellipse at 88% 82%,rgba(38,105,145,.19),transparent 44%),
+  radial-gradient(ellipse at 55% 45%,rgba(54,35,94,.18),transparent 52%),
+  #080711;opacity:1}
+#lights{display:none}
+#sky{opacity:.65;pointer-events:none}
+#snow{opacity:.20}
+#app{max-width:1560px;grid-template-columns:290px minmax(0,1fr);gap:16px;padding:16px;height:100dvh}
+aside,main{
+  background:linear-gradient(160deg,rgba(20,18,39,.94),rgba(11,10,24,.94));
+  border:1px solid rgba(190,170,255,.13);border-radius:22px;
+  box-shadow:0 24px 80px rgba(0,0,0,.36),inset 0 1px rgba(255,255,255,.045);
+  backdrop-filter:blur(24px) saturate(135%);
+}
+aside{padding:8px 10px 10px}
+h1{font:700 1.38rem/1.3 "Cinzel Decorative",serif;padding:23px 12px 10px;text-shadow:0 0 24px rgba(167,139,250,.45);letter-spacing:.01em}
+.merry{font-size:.65rem;letter-spacing:.20em;color:#a99ae8;padding:0 12px 20px;opacity:.9}
+#searchWrap{padding:0 8px 16px}
+#search{height:44px;border-radius:13px;padding-left:40px;background:rgba(255,255,255,.045);border-color:rgba(190,170,255,.12);font-size:.84rem}
+#searchWrap::before{content:"⌕";font-size:1.35rem;left:22px;color:#b7a8ef}
+#list{padding:2px 4px 12px;scrollbar-color:rgba(167,139,250,.25) transparent}
+.who{gap:12px;margin:4px 0;padding:12px 11px;border:1px solid transparent;border-radius:15px;transition:all .22s ease}
+.who:hover{background:rgba(167,139,250,.075);transform:translateX(3px)}
+.who[aria-current=true]{background:linear-gradient(110deg,rgba(139,92,246,.19),rgba(73,60,128,.12));border-color:rgba(167,139,250,.28);box-shadow:inset 3px 0 #a78bfa}
+.who b{font-size:.91rem;font-weight:600;letter-spacing:.01em}
+.who small{font-size:.76rem;color:#9993b4;max-width:175px}
+.orb,#orb{width:44px;height:44px;box-shadow:0 0 0 4px rgba(255,255,255,.035),0 0 24px color-mix(in srgb,var(--a) 35%,transparent)}
+.wa{margin:10px 6px 8px;padding:12px;border-radius:13px;background:rgba(114,230,193,.07);border-color:rgba(114,230,193,.16);color:#8ce7cb;font-size:.8rem}
+main{position:relative;min-width:0}
+header{min-height:82px;padding:15px 24px;gap:15px;background:rgba(255,255,255,.012);border-bottom:1px solid rgba(190,170,255,.10)}
+#name{font:600 1.23rem/1.2 Outfit,system-ui,sans-serif;letter-spacing:.01em}
+#status{font-size:.74rem;color:#9690ad}
+#status::before{width:6px;height:6px}
+#menuButton{padding:9px 14px;border-radius:11px;background:rgba(255,255,255,.045);border-color:rgba(190,170,255,.14);color:#c4bddc;font-size:.8rem}
+#menuButton:hover{background:rgba(167,139,250,.12);border-color:rgba(190,170,255,.3)}
+#log{padding:28px clamp(18px,4vw,64px);gap:10px;scrollbar-color:rgba(167,139,250,.22) transparent}
+.dateDivider{font-size:.67rem;letter-spacing:.16em;color:#77718f;margin:20px 0 12px}
+.dateDivider::before,.dateDivider::after{background:rgba(190,170,255,.12)}
+.msg{max-width:min(76%,650px);padding:13px 17px;border-radius:17px 17px 17px 5px;background:rgba(32,42,55,.72);border:1px solid rgba(160,180,220,.11);font-size:.94rem;line-height:1.62;box-shadow:0 5px 18px rgba(0,0,0,.10)}
+.msg.me{background:linear-gradient(135deg,#7651c8,#56389b);border:1px solid rgba(205,185,255,.18);border-radius:17px 17px 5px 17px;box-shadow:0 8px 24px rgba(91,61,160,.20)}
+.msg time{font-size:.65rem;color:#c9c1df;opacity:.62}
+.msg .msgbtn{background:#24203b;border-color:rgba(190,170,255,.22)}
+.msg .msgbtn:hover{background:#a78bfa;color:#100d20}
+.dots{background:rgba(35,30,59,.82);border-color:rgba(190,170,255,.13)}
+.dots i{background:#b9a2ff}
+#scrollDown{bottom:104px;right:25px;background:#211b39;border-color:rgba(190,170,255,.24);color:#c5b4ff}
+form{padding:17px 22px 20px;border-top:1px solid rgba(190,170,255,.10);gap:10px;background:rgba(8,7,18,.24)}
+#text{min-height:48px;border-radius:15px;padding:13px 17px;background:rgba(255,255,255,.045);border-color:rgba(190,170,255,.15);font-size:.91rem}
+#text:focus{border-color:rgba(167,139,250,.55);box-shadow:0 0 0 3px rgba(139,92,246,.12)}
+.send{height:48px;min-width:82px;border-radius:14px;background:linear-gradient(135deg,#b8a0ff,#8b6be0);color:#100c20;box-shadow:0 6px 20px rgba(139,92,246,.24);font-size:.87rem}
+.send:hover{background:linear-gradient(135deg,#d0c1ff,#a88df4);box-shadow:0 8px 25px rgba(139,92,246,.34)}
+#veil{background:rgba(4,3,12,.72)}
+#panel{background:linear-gradient(160deg,#211a3b 0%,#121022 55%,#0b1722 100%);border-color:rgba(190,170,255,.22);box-shadow:0 0 70px rgba(100,70,180,.20),var(--shadow-3)}
+.top{font:600 1rem Outfit,system-ui,sans-serif;color:#c8b7ff;letter-spacing:.06em}
+.group{background:rgba(255,255,255,.035);border-color:rgba(190,170,255,.12)}
+h3{color:#bba8ff;border-color:rgba(190,170,255,.12)}
+.group button{background:rgba(255,255,255,.055)}
+.group button:hover{background:rgba(139,92,246,.25)}
+#tiles button[aria-pressed=true]{background:#b9a2ff;color:#171027}
+input[type=range]{accent-color:#a78bfa}
+.modal-backdrop{background:rgba(4,3,12,.78)}
+.modal-content{background:linear-gradient(160deg,#211a3b,#111020);border-color:rgba(190,170,255,.22)}
+.modal-content h3{color:#eee9ff}
+.modal-actions button{border-color:rgba(190,170,255,.16);background:rgba(255,255,255,.05)}
+.btn-primary{background:#b9a2ff!important;color:#171027!important}
+.toast{background:#211a3b;border-color:rgba(190,170,255,.22)}
+#intro{background:radial-gradient(ellipse at 50% 38%,#241b45 0%,#0b0917 68%);font-family:Outfit,system-ui,sans-serif}
+#intro .dragon{filter:drop-shadow(0 0 22px rgba(167,139,250,.65));font-size:clamp(3.5rem,11vw,7rem)}
+#intro .trail{filter:grayscale(.25);opacity:.8}
+#intro .welcome{font-family:Outfit,sans-serif;color:#bba8ff;text-shadow:0 0 18px rgba(167,139,250,.55);font-size:.75rem;letter-spacing:.34em}
+#intro .domain{font-family:"Cinzel Decorative",serif;text-shadow:0 0 24px rgba(167,139,250,.5);letter-spacing:.01em}
+#intro .sub{color:#a6a1bd;letter-spacing:.25em}
+#intro .cta{color:#c8b7ff;border-color:rgba(190,170,255,.28);background:rgba(167,139,250,.08);letter-spacing:.18em}
+#intro .cta{animation:riseIn .6s ease both,ctaPulse 2s ease-in-out 3.3s infinite}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline-color:#b9a2ff}
+@media(max-width:900px){#app{grid-template-columns:250px minmax(0,1fr);gap:12px;padding:12px}}
+@media(max-width:760px){
+  #app{grid-template-columns:1fr;gap:0;padding:8px;height:100dvh}
+  aside,main{border-radius:18px}
+  #app:not(.open) aside{display:flex}
+  #app:not(.open) main{display:none}
+  #app.open aside{display:none}
+  #app.open main{display:flex}
+  header{min-height:72px;padding:12px 14px;gap:10px}
+  #back{display:flex;align-items:center;justify-content:center}
+  #name{font-size:1.08rem}
+  #log{padding:18px 13px}
+  .msg{max-width:88%;font-size:.9rem;padding:11px 14px}
+  form{padding:12px 11px calc(12px + env(safe-area-inset-bottom));gap:8px}
+  #text{min-height:46px;padding:12px 13px}
+  .send{height:46px;min-width:66px;padding:0 15px}
+  #menuButton{padding:8px 10px;font-size:.76rem}
+  #panel{width:calc(100vw - 16px);top:8px;bottom:8px;right:8px;border-radius:19px}
+  #scrollDown{bottom:88px;right:14px}
+  #heroOrb{width:76px;height:76px}
+}
+@media(max-width:380px){h1{font-size:1.2rem}#menuButton{font-size:0;padding:9px}#menuButton::first-letter{font-size:.9rem}.msg{max-width:92%}}
+@media(prefers-reduced-motion:reduce){#bg{animation:none}}
+
+</style>
+</head>
+<body>
+<div id="intro" role="presentation" aria-label="Welcome to Beyonders Domain">
+  <div class="flurry" aria-hidden="true"></div>
+  <div class="stage">
+    <div class="dragon" aria-hidden="true">🐉</div>
+    <div class="trail" aria-hidden="true">
+      <span style="--i:0">🎄</span>
+      <span style="--i:1">⭐</span>
+      <span style="--i:2">🎁</span>
+      <span style="--i:3">🎅</span>
+      <span style="--i:4">❄️</span>
+    </div>
+  </div>
+  <div class="welcome">Welcome to</div>
+  <div class="domain">Beyonders Domain</div>
+  <div class="sub">THINK BEYOND THE ORDINARY</div>
+  <div class="cta">ENTER THE DOMAIN</div>
+</div>
+
+<div id="bg" aria-hidden="true"></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<div id="app">
+  <aside>
+    <h1 id="title">Beyonders Domain</h1>
+    <div class="merry">YOUR PERSONAL AI UNIVERSE</div>
+    <div id="searchWrap">
+      <input id="search" type="search" placeholder="Search chats…" aria-label="Search chats">
+    </div>
+    <nav id="list"></nav>
+    <a class="wa" target="_blank" rel="noopener">
+      <img src="https://cdn.jsdelivr.net/npm/simple-icons@13/icons/whatsapp.svg" alt="">
+      Contact support
+    </a>
+  </aside>
+
+  <main>
+    <header>
+      <button id="back" type="button" aria-label="Back">←</button>
+      <div class="orb" id="orb"></div>
+      <div class="whoamt">
+        <h2 id="name"></h2>
+        <p id="status"></p>
+      </div>
+      <button id="menuButton" type="button">⚙ Settings</button>
+    </header>
+    <section id="log" aria-live="polite"></section>
+    <button id="scrollDown" type="button" aria-label="Scroll to bottom">
+      ↓<span class="badge" hidden></span>
+    </button>
+    <form id="form">
+      <textarea id="text" placeholder="Type a message" aria-label="Message" rows="1" autocomplete="off"></textarea>
+      <button class="send" type="submit">Send</button>
+    </form>
+  </main>
+</div>
+
+<div id="veil"></div>
+<div id="panel" inert>
+  <div class="top">Settings <button id="close" type="button" aria-label="Close settings">×</button></div>
+  <div class="body">
+    <div id="hero"><div class="orb" id="heroOrb"></div><span id="heroName"></span></div>
+    <div class="group">
+      <h3>Font</h3>
+      <div id="tiles"></div>
+      <button id="import" type="button">Import font</button>
+      <button id="calm" type="button"></button>
+    </div>
+    <div class="group">
+      <h3>Character icon</h3>
+      <button id="setIcon" type="button">Change</button>
+      <button id="clearIcon" type="button">Reset</button>
+    </div>
+    <div class="group">
+      <h3>Background</h3>
+      <button id="setBg" type="button">Change</button>
+      <button id="clearBg" type="button">Reset</button>
+      <label class="wide">Dim <input id="shade" type="range" min="0" max="0.9" step="0.05"></label>
+    </div>
+    <div class="group">
+      <h3>Chats</h3>
+      <button id="export" type="button">Download</button>
+      <button id="reset" type="button">Clear chat</button>
+    </div>
+  </div>
+  <input id="file" type="file" accept=".ttf,.otf,.woff,.woff2" hidden>
+  <input id="iconFile" type="file" accept="image/*" hidden>
+  <input id="bgFile" type="file" accept="image/*" hidden>
+</div>
+
+<div id="confirmModal" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="modal-backdrop"></div>
+  <div class="modal-content">
+    <h3 id="confirmTitle">Confirm</h3>
+    <p id="confirmMessage"></p>
+    <div class="modal-actions">
+      <button id="confirmNo" type="button">Cancel</button>
+      <button id="confirmYes" type="button" class="btn-danger">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div id="lights" aria-hidden="true"></div>
+
+<script>
+// ── constants ──
+const NUMBER = "2348029486356";
+const $ = id => document.getElementById(id);
+const mystery = ["IM Fell English","Pirata One","Uncial Antiqua","Cinzel Decorative","Rubik Glitch"];
+const fonts = [["Mystery",""],...["Arial","Verdana","Georgia","Times New Roman","Trebuchet MS","Courier New",
+  "IM Fell English","Pirata One","Uncial Antiqua","Cinzel Decorative"].map(f => [f,f])];
+const people = [
+  { name:"Aizen", color:"#a855f7", hello:"Ah, you've arrived. What can I do for you — ask, and it's already accounted for." },
+  { name:"Celestia", color:"#ff9ed8", hello:"Hi hi! ✨ Come for a reading, or do you need actual help today? I'm good at both, just saying." },
+  { name:"Lerato", color:"#ff5c7a", hello:"hey 😤 wait do u need help with smth or are we just talking. either is fine btw" }
+];
+const activity = {
+  Aizen: "Calm and calculating",
+  Celestia: "Reading the stars",
+  Lerato: "Thinking about Mayowa"
+};
+const typingText = {
+  Aizen: ["Aizen is considering…","Aizen pauses…","Aizen is calculating…"],
+  Celestia: ["Celestia is reading the stars…","Celestia is typing…"],
+  Lerato: ["Lerato is typing…","Lerato is typing a lot…","Lerato is typing…"]
+};
+
+document.querySelectorAll(".wa").forEach(link => {
+  link.href = `https://wa.me/${NUMBER}?text=${encodeURIComponent("Hello, I need help with Beyonders Domain")}`;
+});
+
+// ── state ──
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem("parlour")) || {}; } catch {}
+saved.history ||= {};
+saved.unread ||= {};
+saved.shade ??= 0.35;
+saved.font ||= "";
+const save = () => { try { localStorage.setItem("parlour", JSON.stringify(saved)); } catch(e) {} };
+people.forEach(p => { saved.history[p.name] ||= [{ text:p.hello, mine:false, at:Date.now() }]; });
+save();
+
+let current = 0;
+let still = saved.still ?? matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pics = {};
+const busy = new Set();
+const pick = list => list[Math.floor(Math.random() * list.length)];
+const shift = el => { el.style.fontFamily = still ? "" : `"${pick(mystery)}"`; };
+const fontCache = new Map();
+
+// ── utils ──
+function element(tag, cls, text = "") {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text) el.textContent = text;
+  return el;
+}
+
+function formatTime(ts) {
+  return new Date(ts).toLocaleTimeString([], { hour:"2-digit", minute:"2-digit" });
+}
+function formatDay(ts) {
+  const d = new Date(ts), now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const day = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const diff = Math.round((today - day) / 86400000);
+  if (diff === 0) return "Today";
+  if (diff === 1) return "Yesterday";
+  if (diff < 7) return d.toLocaleDateString([], { weekday:"long" });
+  return d.toLocaleDateString([], { month:"short", day:"numeric", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" });
+}
+
+function letters(target, text, stream = false) {
+  const wrap = element("div");
+  wrap.setAttribute("aria-label", text);
+  let count = 0;
+  let cached = fontCache.get(text);
+  if (!cached) { cached = []; fontCache.set(text, cached); }
+  text.split(/(\s+)/).forEach((part) => {
+    if (/^\s+$/.test(part)) {
+      if (part.includes("\n")) wrap.append(document.createElement("br"));
+      else wrap.append(document.createTextNode(" "));
+      return;
+    }
+    const group = element("span", "word");
+    if (stream) group.style.animationDelay = `${Math.min(0.2 + count * 0.008, 2.5)}s`;
+    for (const char of part) {
+      const span = element("span", "ch", char);
+      span.setAttribute("aria-hidden", "true");
+      span.style.setProperty("--i", count);
+      if (!still) {
+        let family = cached[count];
+        if (!family) { family = `"${pick(mystery)}"`; cached[count] = family; }
+        span.style.fontFamily = family;
+      }
+      count++;
+      group.append(span);
+    }
+    wrap.append(group);
+  });
+  target.append(wrap);
+}
+
+function toast(message, kind = "") {
+  const t = element("div", "toast " + kind, message);
+  $("toasts").append(t);
+  requestAnimationFrame(() => t.classList.add("show"));
+  setTimeout(() => {
+    t.classList.remove("show");
+    setTimeout(() => t.remove(), 320);
+  }, 2400);
+}
+
+function confirmAction(title, message, confirmLabel = "Confirm") {
+  return new Promise(resolve => {
+    const modal = $("confirmModal");
+    $("confirmTitle").textContent = title;
+    $("confirmMessage").textContent = message;
+    $("confirmYes").textContent = confirmLabel;
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    const done = value => {
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+      $("confirmYes").onclick = $("confirmNo").onclick = modal.querySelector(".modal-backdrop").onclick = null;
+      resolve(value);
+    };
+    $("confirmYes").onclick = () => done(true);
+    $("confirmNo").onclick = () => done(false);
+    modal.querySelector(".modal-backdrop").onclick = () => done(false);
+  });
+}
+
+function paint(orb, person) {
+  const url = pics["icon:" + person.name];
+  orb.style.setProperty("--a", person.color);
+  orb.classList.toggle("pic", Boolean(url));
+  orb.style.backgroundImage = url ? `url("${url}")` : "";
+}
+
+function updateTabTitle() {
+  const total = Object.values(saved.unread || {}).reduce((a, b) => a + b, 0);
+  document.title = total > 0 ? `(${total}) Beyonders Domain` : "Beyonders Domain";
+}
+
+// ── render ──
+function renderMessages(animateLast = false) {
+  const person = people[current];
+  const messages = saved.history[person.name];
+  const nodes = [];
+  let lastDay = "";
+
+  messages.forEach((m, i) => {
+    const day = formatDay(m.at || Date.now());
+    if (day !== lastDay) {
+      nodes.push(element("div", "dateDivider", day));
+      lastDay = day;
+    }
+    const isNew = animateLast && i === messages.length - 1;
+    const bubble = element("div", m.mine ? "msg me" : "msg");
+    if (isNew) bubble.classList.add("new");
+    if (m.text) letters(bubble, m.text, isNew && !m.mine);
+
+    // hover actions
+    const actions = element("div", "msgactions");
+    if (m.text) {
+      const copyBtn = element("button", "msgbtn", "⧉");
+      copyBtn.title = "Copy"; copyBtn.type = "button";
+      copyBtn.onclick = (e) => {
+        e.stopPropagation();
+        navigator.clipboard.writeText(m.text).then(() => toast("Copied", "success")).catch(() => toast("Copy failed", "error"));
+      };
+      actions.append(copyBtn);
+    }
+    const delBtn = element("button", "msgbtn", "×");
+    delBtn.title = "Delete"; delBtn.type = "button";
+    delBtn.onclick = async (e) => {
+      e.stopPropagation();
+      const ok = await confirmAction("Delete message", "This removes it from your chat history.", "Delete");
+      if (!ok) return;
+      messages.splice(i, 1);
+      save();
+      renderMessages();
+      renderSidebar();
+      toast("Message deleted");
+    };
+    actions.append(delBtn);
+    bubble.append(actions);
+
+    bubble.append(element("time", "", formatTime(m.at || Date.now())));
+
+    // retry on error
+    if (m.error) {
+      const retry = element("button", "retry", "↻ Retry");
+      retry.type = "button";
+      retry.onclick = () => retryLast(person.name);
+      bubble.append(retry);
+    }
+
+    nodes.push(bubble);
+  });
+
+  if (busy.has(person.name)) {
+    const dots = element("div", "msg dots");
+    dots.setAttribute("aria-label", person.name + " is typing");
+    dots.append(element("i",""), element("i",""), element("i",""));
+    dots.append(element("span", "typingText", pick(typingText[person.name] || [person.name + " is typing…"])));
+    nodes.push(dots);
+  }
+
+  $("log").replaceChildren(...nodes);
+  $("log").scrollTop = $("log").scrollHeight;
+  checkScrollButton();
+}
+
+function renderSidebar() {
+  const q = ($("search").value || "").trim().toLowerCase();
+  const list = people.filter(p => {
+    if (!q) return true;
+    if (p.name.toLowerCase().includes(q)) return true;
+    return saved.history[p.name].some(m => (m.text || "").toLowerCase().includes(q));
+  });
+  $("list").replaceChildren(...list.map(p => {
+    const i = people.indexOf(p);
+    const row = element("button", "who");
+    row.type = "button";
+    row.onclick = () => {
+      current = i;
+      saved.unread[p.name] = 0;
+      updateTabTitle();
+      $("app").classList.add("open");
+      render();
+    };
+    row.setAttribute("aria-current", String(i === current));
+    const orb = element("span", "orb");
+    paint(orb, p);
+    const info = element("span");
+    info.append(element("b", "", p.name));
+    const last = saved.history[p.name].at(-1);
+    info.append(element("small", "", last?.text || ""));
+    row.append(orb, info);
+    if (saved.unread[p.name] > 0) {
+      row.append(element("span", "unread", String(saved.unread[p.name])));
+    }
+    return row;
+  }));
+}
+
+function renderStatus(person) {
+  const el = $("status");
+  if (busy.has(person.name)) { el.textContent = "Typing…"; el.classList.add("typing"); }
+  else { el.textContent = activity[person.name] || "Online"; el.classList.remove("typing"); }
+}
+
+function render(animateLast = false) {
+  const person = people[current];
+  $("name").textContent = $("heroName").textContent = person.name;
+  paint($("orb"), person);
+  paint($("heroOrb"), person);
+  renderStatus(person);
+  renderMessages(animateLast);
+  renderSidebar();
+}
+
+function checkScrollButton() {
+  const log = $("log");
+  const near = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+  $("scrollDown").classList.toggle("show", !near);
+  if (near) {
+    const badge = $("scrollDown").querySelector(".badge");
+    badge.hidden = true; badge.textContent = "";
+  }
+}
+
+// ── settings menu ──
+function menu(open) {
+  document.body.classList.toggle("menu", open);
+  $("panel").inert = !open;
+}
+$("menuButton").onclick = () => menu(true);
+$("close").onclick = $("veil").onclick = () => menu(false);
+addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    if ($("confirmModal").classList.contains("open")) return;
+    menu(false);
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    $("search").focus();
+  }
+});
+$("back").onclick = () => $("app").classList.remove("open");
+
+$("export").onclick = () => {
+  const person = people[current];
+  const text = saved.history[person.name].map(m => `${m.mine ? "You" : person.name}: ${m.text}`).join("\n");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+  link.download = person.name + "-chat.txt";
+  link.click();
+  toast("Downloaded", "success");
+};
+
+$("reset").onclick = async () => {
+  const person = people[current];
+  const ok = await confirmAction("Clear chat", `Delete all messages with ${person.name}?`, "Clear");
+  if (!ok) return;
+  saved.history[person.name] = [{ text: person.hello, mine: false, at: Date.now() }];
+  save(); render();
+  toast("Chat cleared");
+};
+
+// ── calm/still toggle ──
+const label = () => { $("calm").textContent = still ? "Shift letters" : "Hold letters"; };
+$("calm").onclick = () => {
+  still = !still;
+  saved.still = still;
+  save();
+  label();
+  render();
+  document.querySelectorAll("h1 .ch").forEach(shift);
+};
+
+// ── shade ──
+const shade = () => document.documentElement.style.setProperty("--shade", saved.shade);
+$("shade").value = saved.shade;
+$("shade").oninput = () => {
+  saved.shade = Number($("shade").value);
+  shade(); save();
+};
+
+// ── fonts ──
+function useFont() {
+  $("app").classList.toggle("fixed", saved.font !== "");
+  $("app").style.setProperty("--chosen", `"${saved.font}"`);
+  $("tiles").replaceChildren(...fonts.map(([name, family]) => {
+    const tile = element("button", "", "Aa");
+    tile.type = "button";
+    tile.style.fontFamily = `"${family || "Rubik Glitch"}"`;
+    tile.setAttribute("aria-pressed", String(family === saved.font));
+    tile.append(element("small", "", name));
+    tile.onclick = () => { saved.font = family; save(); useFont(); };
+    return tile;
+  }));
+}
+
+async function loadFont(name, blob) {
+  const family = "my-" + name.replace(/[^a-z0-9]/gi, "-");
+  const face = new FontFace(family, await blob.arrayBuffer());
+  await face.load();
+  document.fonts.add(face);
+  if (!fonts.some(f => f[1] === family)) fonts.push([name, family]);
+  return family;
+}
+
+$("import").onclick = () => $("file").click();
+$("file").onchange = async () => {
+  const chosen = $("file").files[0];
+  if (!chosen) return;
+  try {
+    saved.font = await loadFont(chosen.name, chosen);
+    save(); useFont();
+    keep("font:" + chosen.name, chosen);
+    $("import").textContent = "Import font";
+    toast("Font loaded", "success");
+  } catch {
+    $("import").textContent = "Try another file";
+    toast("That file didn't work", "error");
+  }
+  $("file").value = "";
+};
+
+// ── indexedDB ──
+const db = new Promise((ok, fail) => {
+  const req = indexedDB.open("parlour", 1);
+  req.onupgradeneeded = () => req.result.createObjectStore("pics");
+  req.onsuccess = () => ok(req.result);
+  req.onerror = () => fail(req.error);
+});
+const store = async () => (await db).transaction("pics", "readwrite").objectStore("pics");
+const result = req => new Promise((ok, fail) => {
+  req.onsuccess = () => ok(req.result);
+  req.onerror = () => fail(req.error);
+});
+async function keep(key, blob) {
+  try {
+    const s = await store();
+    await result(blob ? s.put(blob, key) : s.delete(key));
+  } catch (e) { console.error(e); }
+}
+function show(key, blob) {
+  if (pics[key]) URL.revokeObjectURL(pics[key]);
+  if (blob) pics[key] = URL.createObjectURL(blob);
+  else delete pics[key];
+  $("bg").style.backgroundImage = pics.bg ? `url("${pics.bg}")` : "";
+  $("bg").classList.toggle("on", Boolean(pics.bg));
+  render();
+}
+function change(key, blob) { show(key, blob); keep(key, blob); }
+function chooser(trigger, input, key) {
+  $(trigger).onclick = () => $(input).click();
+  $(input).onchange = () => {
+    const chosen = $(input).files[0];
+    if (chosen && chosen.type.startsWith("image/")) change(key(), chosen);
+    $(input).value = "";
+  };
+}
+chooser("setIcon", "iconFile", () => "icon:" + people[current].name);
+chooser("setBg", "bgFile", () => "bg");
+$("clearIcon").onclick = () => change("icon:" + people[current].name);
+$("clearBg").onclick = () => change("bg");
+
+async function restore() {
+  try {
+    for (const key of await result((await store()).getAllKeys())) {
+      const blob = await result((await store()).get(key));
+      if (key.startsWith("font:")) await loadFont(key.slice(5), blob);
+      else show(key, blob);
+    }
+  } catch (e) { console.error(e); }
+  useFont();
+}
+
+// ── chatting ──
+async function callAPI(personName, messages) {
+  const res = await fetch("/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: personName,
+      messages: messages.filter(m => !m.error).slice(-20)
+        .map(m => ({ role: m.mine ? "user" : "assistant", content: m.text || "" }))
+    })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Request failed");
+  return String(data.reply ?? "").trim() || "…";
+}
+
+async function sendReply(personName) {
+  const messages = saved.history[personName];
+  busy.add(personName);
+  const isCurrent = people[current].name === personName;
+  if (isCurrent) { renderStatus(people[current]); renderMessages(); }
+  try {
+    const text = await callAPI(personName, messages);
+    messages.push({ text, mine:false, at:Date.now() });
+    if (!isCurrent || people[current].name !== personName) {
+      saved.unread[personName] = (saved.unread[personName] || 0) + 1;
+      updateTabTitle();
+    }
+  } catch (error) {
+    messages.push({ text:error.message || "Message failed.", mine:false, error:true, at:Date.now() });
+  }
+  busy.delete(personName);
+  save();
+  if (people[current].name === personName) {
+    renderStatus(people[current]);
+    renderMessages(true);
+  }
+  renderSidebar();
+}
+
+async function retryLast(personName) {
+  const messages = saved.history[personName];
+  if (!messages.at(-1)?.error) return;
+  messages.pop();
+  save();
+  render();
+  await sendReply(personName);
+}
+
+$("form").onsubmit = async (event) => {
+  event.preventDefault();
+  const text = $("text").value.trim();
+  const person = people[current];
+  if (!text || busy.has(person.name)) return;
+  saved.history[person.name].push({ text, mine:true, at:Date.now() });
+  $("text").value = "";
+  resizeTextarea();
+  save();
+  render(true);
+  await sendReply(person.name);
+  const log = $("log");
+  if (log.scrollHeight - log.scrollTop - log.clientHeight > 80) {
+    const badge = $("scrollDown").querySelector(".badge");
+    badge.hidden = false;
+    badge.textContent = String((Number(badge.textContent) || 0) + 1);
+  }
+};
+
+// textarea behavior
+const resizeTextarea = () => {
+  const t = $("text");
+  t.style.height = "auto";
+  t.style.height = Math.min(t.scrollHeight, 144) + "px";
+};
+$("text").addEventListener("input", resizeTextarea);
+$("text").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    $("form").requestSubmit();
+  }
+});
+
+// scroll to bottom
+$("scrollDown").onclick = () => {
+  $("log").scrollTop = $("log").scrollHeight;
+  const badge = $("scrollDown").querySelector(".badge");
+  badge.hidden = true; badge.textContent = "";
+};
+$("log").addEventListener("scroll", checkScrollButton);
+
+// search
+$("search").addEventListener("input", renderSidebar);
+
+// ── stars & snow ──
+const sky = $("sky"), snow = $("snow");
+const skyPen = sky.getContext("2d"), snowPen = snow.getContext("2d");
+const dot = () => ({ x:Math.random(), y:Math.random(), r:Math.random()*2+0.5 });
+const stars = Array.from({ length:80 }, dot);
+const flakes = Array.from({ length:120 }, dot);
+function circle(pen, x, y, r, color) {
+  pen.fillStyle = color;
+  pen.beginPath(); pen.arc(x, y, r, 0, Math.PI*2); pen.fill();
+}
+const resize = () => {
+  sky.width = snow.width = innerWidth;
+  sky.height = snow.height = innerHeight;
+};
+function draw(time = 0) {
+  if (document.hidden) return requestAnimationFrame(draw);
+  skyPen.clearRect(0, 0, sky.width, sky.height);
+  snowPen.clearRect(0, 0, snow.width, snow.height);
+  for (const s of stars) {
+    circle(skyPen, s.x * sky.width, s.y * sky.height, s.r * 0.7,
+      `rgba(255,232,180,${0.45 + 0.4 * Math.sin(time/600 + s.x*40)})`);
+  }
+  for (const f of flakes) {
+    if (!still) f.y = (f.y + f.r * 0.0005) % 1;
+    circle(snowPen, f.x * snow.width + Math.sin(time/900 + f.y*12) * 14,
+      f.y * snow.height, f.r, "rgba(255,255,255,.65)");
+  }
+  requestAnimationFrame(draw);
+}
+addEventListener("resize", resize);
+resize();
+draw();
+
+// ── periodic font shuffle ──
+setInterval(() => {
+  if (still) return;
+  const all = document.querySelectorAll(".ch");
+  if (all.length) shift(all[Math.floor(Math.random() * all.length)]);
+}, 500);
+
+// ── intro (robust dismiss) ──
+(() => {
+  const intro = $("intro");
+  if (!intro) return;
+  intro.style.zIndex = "9999"; // ensure it's truly on top
+
+  // snowflakes
+  const flurry = intro.querySelector(".flurry");
+  if (flurry) {
+    for (let i = 0; i < 50; i++) {
+      const f = document.createElement("span");
+      f.className = "flake";
+      f.textContent = "❄";
+      f.style.left = Math.random() * 100 + "%";
+      f.style.fontSize = (8 + Math.random() * 14) + "px";
+      f.style.animationDuration = (5 + Math.random() * 5) + "s";
+      f.style.animationDelay = (-Math.random() * 5) + "s";
+      f.style.opacity = 0.3 + Math.random() * 0.4;
+      flurry.append(f);
+    }
+  }
+
+  let gone = false;
+  const dismiss = (e) => {
+    if (gone) return;
+    gone = true;
+    console.log("[intro] dismissed via", e?.type ?? "manual");
+    intro.classList.add("leaving");
+    setTimeout(() => intro.remove(), 700);
+  };
+
+  // Catch on the intro itself AND anywhere on the page
+  ["click", "pointerdown", "mousedown", "touchstart"].forEach(evt => {
+    intro.addEventListener(evt, dismiss, { passive: true, once: true });
+    document.addEventListener(evt, dismiss, { passive: true, once: true });
+  });
+  addEventListener("keydown", dismiss, { once: true });
+
+  // Fallback — auto-dismiss after 8s even if clicks are blocked by something
+  setTimeout(dismiss, 8000);
+})();
+
+// ── init ──
+$("title").textContent = "";
+letters($("title"), "Beyonders Domain");
+shade();
+label();
+useFont();
+render();
+restore();
+updateTabTitle();
+</script>
+</body>
+</html>
