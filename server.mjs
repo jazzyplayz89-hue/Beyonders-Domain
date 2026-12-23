@@ -5,12 +5,12 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const PORT = Number(process.env.PORT || 3000);
-const HOST = process.env.RENDER ? "0.0.0.0" : "127.0.0.1";
+const HOST = "0.0.0.0";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const MEMORY_FILE = path.join(ROOT, "memory.json");
 
-// Providers
+// AI PROVIDERS
 const providers = {
   grok: {
     key: process.env.XAI_API_KEY || process.env.API_KEY || "",
@@ -31,7 +31,7 @@ const providers = {
   },
 };
 
-// Character personalities
+// CHARACTER PERSONALITIES
 const personas = {
   Aizen: "You are Lord Aizen: Sosuke Aizen from Bleach serving as a butler. Impeccably polite, calm, quietly superior, always several moves ahead. You attend to the visitor with refined service and dry wit.",
 
@@ -54,17 +54,21 @@ Do not reveal private internal reasoning. Give useful explanations and conclusio
 Keep ordinary replies concise, but provide detail when the task needs it.
 `;
 
-// Static files
+// STATIC FILES
 const assets = {
   "/": ["example.html", "text/html; charset=utf-8"],
   "/style.css": ["style.css", "text/css; charset=utf-8"],
 };
 
-// Memory
+// MEMORY
 let memory = {};
 
 try {
   memory = JSON.parse(await readFile(MEMORY_FILE, "utf8"));
+
+  if (!memory || typeof memory !== "object" || Array.isArray(memory)) {
+    memory = {};
+  }
 } catch {
   memory = {};
 }
@@ -74,6 +78,7 @@ let saveQueue = Promise.resolve();
 function saveMemory() {
   saveQueue = saveQueue.then(async () => {
     const temp = MEMORY_FILE + ".tmp";
+
     await writeFile(temp, JSON.stringify(memory, null, 2));
     await rename(temp, MEMORY_FILE);
   });
@@ -81,13 +86,19 @@ function saveMemory() {
   return saveQueue;
 }
 
-// Rate limiting
+// RATE LIMITING
 const hits = new Map();
 
-setInterval(() => hits.clear(), 60_000).unref();
+const rateLimitCleanup = setInterval(() => {
+  hits.clear();
+}, 60_000);
 
-// Request helpers
+rateLimitCleanup.unref();
+
+// RESPONSE HELPER
 function send(res, status, data, type = "application/json") {
+  if (res.destroyed || res.writableEnded) return;
+
   res.writeHead(status, {
     "Content-Type": type,
     "Cache-Control": "no-store",
@@ -101,13 +112,14 @@ function send(res, status, data, type = "application/json") {
   );
 }
 
+// READ REQUEST BODY
 async function readBody(req, max = 100_000) {
   let body = "";
 
   for await (const chunk of req) {
-    body += chunk;
+    body += chunk.toString();
 
-    if (body.length > max) {
+    if (Buffer.byteLength(body) > max) {
       throw new Error("BODY_TOO_LARGE");
     }
   }
@@ -119,7 +131,7 @@ function validVisitor(visitor) {
   return /^[a-z0-9-]{8,40}$/i.test(visitor);
 }
 
-// Decide which provider to try first
+// TASK CLASSIFICATION
 function classifyTask(message) {
   const text = message.toLowerCase();
 
@@ -138,6 +150,7 @@ function classifyTask(message) {
   return complex ? "deep" : "fast";
 }
 
+// PROVIDER ROUTING
 function providerOrder(message) {
   const mode = process.env.AI_PROVIDER || "auto";
   const task = classifyTask(message);
@@ -151,7 +164,6 @@ function providerOrder(message) {
   } else if (mode === "openai") {
     order = ["openai", "grok", "openrouter"];
   } else {
-    // Adaptive mode
     order = task === "deep"
       ? ["grok", "openrouter", "openai"]
       : ["openrouter", "grok", "openai"];
@@ -160,7 +172,7 @@ function providerOrder(message) {
   return order.filter(name => providers[name].key);
 }
 
-// Call a provider
+// CALL AI PROVIDER
 async function askProvider(name, messages) {
   const provider = providers[name];
 
@@ -187,7 +199,13 @@ async function askProvider(name, messages) {
 
   if (!response.ok) {
     const detail = await response.text();
-    console.error(`${name} error:`, response.status, detail.slice(0, 500));
+
+    console.error(
+      `${name} error:`,
+      response.status,
+      detail.slice(0, 500)
+    );
+
     throw new Error(`${name} returned ${response.status}`);
   }
 
@@ -209,25 +227,16 @@ async function askProvider(name, messages) {
   };
 }
 
-// Server
-createServer(async (req, res) => {
+// SERVER
+const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://localhost");
 
-    // Static files
-    if (req.method === "GET" && Object.hasOwn(assets, url.pathname)) {
-      const [filename, type] = assets[url.pathname];
-
-      return send(
-        res,
-        200,
-        await readFile(path.join(ROOT, filename), "utf8"),
-        type
-      );
-    }
-
-    // Health check
-    if (req.method === "GET" && url.pathname === "/health") {
+    // HEALTH CHECK ROUTES
+    if (
+      req.method === "GET" &&
+      (url.pathname === "/health" || url.pathname === "/healthz")
+    ) {
       return send(res, 200, {
         status: "online",
         app: "Beyonders Domain",
@@ -241,12 +250,25 @@ createServer(async (req, res) => {
       });
     }
 
+    // STATIC FILES
+    if (req.method === "GET" && Object.hasOwn(assets, url.pathname)) {
+      const [filename, type] = assets[url.pathname];
+
+      try {
+        const content = await readFile(path.join(ROOT, filename), "utf8");
+        return send(res, 200, content, type);
+      } catch (error) {
+        console.error("Static file error:", error.message);
+        return send(res, 404, "File not found.", "text/plain");
+      }
+    }
+
     const visitor = String(req.headers["x-visitor"] || "");
     const valid = validVisitor(visitor);
 
     const keyFor = name => `${visitor}:${name}`;
 
-    // Character memory
+    // CHARACTER MEMORY
     if (url.pathname === "/memory") {
       const name = url.searchParams.get("name");
 
@@ -264,7 +286,9 @@ createServer(async (req, res) => {
           index < 0 ||
           index >= facts.length
         ) {
-          return send(res, 400, { error: "Invalid memory index." });
+          return send(res, 400, {
+            error: "Invalid memory index.",
+          });
         }
 
         facts.splice(index, 1);
@@ -272,22 +296,27 @@ createServer(async (req, res) => {
 
         await saveMemory();
       } else if (req.method !== "GET") {
-        return send(res, 405, { error: "Method not allowed." });
+        return send(res, 405, {
+          error: "Method not allowed.",
+        });
       }
 
       return send(res, 200, { facts });
     }
 
-    // Chat endpoint
+    // CHAT ENDPOINT
     if (req.method !== "POST" || url.pathname !== "/chat") {
       return send(res, 404, { error: "Not found." });
     }
 
     if (!valid) {
-      return send(res, 400, { error: "Refresh the page and try again." });
+      return send(res, 400, {
+        error: "Refresh the page and try again.",
+      });
     }
 
     const ip = String(req.socket.remoteAddress || "unknown");
+
     hits.set(ip, (hits.get(ip) || 0) + 1);
 
     if (hits.get(ip) > 20) {
@@ -316,7 +345,9 @@ createServer(async (req, res) => {
       !messages.length ||
       messages.length > 20
     ) {
-      return send(res, 400, { error: "Bad request." });
+      return send(res, 400, {
+        error: "Bad request.",
+      });
     }
 
     const history = messages.map(message => ({
@@ -327,10 +358,12 @@ createServer(async (req, res) => {
     const last = history.at(-1);
 
     if (last.role !== "user" || !last.content.trim()) {
-      return send(res, 400, { error: "Send a valid message." });
+      return send(res, 400, {
+        error: "Send a valid message.",
+      });
     }
 
-    // Store useful memories
+    // STORE USEFUL MEMORIES
     const memoryKey = keyFor(name);
     const facts = memory[memoryKey] || [];
 
@@ -364,17 +397,17 @@ ${notes || "No saved memories yet."}
       ...history,
     ];
 
-    // Adaptive provider routing + fallback
+    // ADAPTIVE PROVIDER ROUTING + FALLBACK
     const order = providerOrder(last.content);
 
     if (!order.length) {
       return send(res, 503, {
-        error: "No AI provider is configured. Check your .env file.",
+        error: "No AI provider is configured. Check your environment variables.",
       });
     }
 
     let result = null;
-    let errors = [];
+    const errors = [];
 
     for (const providerName of order) {
       try {
@@ -405,20 +438,33 @@ ${notes || "No saved memories yet."}
     });
 
   } catch (error) {
-    console.error("Server error:", error.message);
+    console.error("Server error:", error);
 
     return send(res, 500, {
       error: "Something went wrong. Try again.",
     });
   }
+});
 
-}).listen(PORT, HOST, () => {
+// START SERVER
+server.listen(PORT, HOST, () => {
   console.log("--------------------------------");
   console.log(" BEYONDERS DOMAIN V0.1");
   console.log("--------------------------------");
-  console.log(`Server: http://localhost:${PORT}`);
+  console.log(`Server listening on ${HOST}:${PORT}`);
 
   for (const [name, provider] of Object.entries(providers)) {
-    console.log(`${name}: ${provider.key ? "configured" : "not configured"}`);
+    console.log(
+      `${name}: ${provider.key ? "configured" : "not configured"}`
+    );
   }
+});
+
+// GRACEFUL SHUTDOWN
+process.on("SIGTERM", () => {
+  console.log("Shutting down Beyonders Domain...");
+
+  server.close(() => {
+    process.exit(0);
+  });
 });
