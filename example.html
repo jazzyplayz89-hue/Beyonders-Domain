@@ -1,10 +1,12 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090812">
 <title>Beyonders Domain</title>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
@@ -24,26 +26,54 @@
   --wallpaper:none;
 }
 
-* {box-sizing:border-box;margin:0;padding:0}
-[hidden] {display:none!important}
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+[hidden] {
+  display:none!important;
+}
+
+html {
+  width:100%;
+  min-height:100%;
+  overflow:hidden;
+  -webkit-text-size-adjust:100%;
+}
 
 body {
+  width:100%;
+  height:100vh;
+  height:100dvh;
+  min-height:0;
   background:var(--bg);
   color:var(--text);
   font-family:Outfit,sans-serif;
-  min-height:100vh;
   overflow:hidden;
+  overscroll-behavior:none;
 }
 
-button,input,textarea {font:inherit}
-button {cursor:pointer;color:inherit}
+button,input,textarea {
+  font:inherit;
+}
 
-button:focus-visible,input:focus-visible,textarea:focus-visible {
+button {
+  cursor:pointer;
+  color:inherit;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
   outline:2px solid var(--accent);
   outline-offset:3px;
 }
 
-/* WELCOME INTRO */
+/* INTRO */
 
 #introScreen {
   position:fixed;
@@ -53,11 +83,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
   align-items:center;
   justify-content:center;
   padding:20px;
+  padding-top:max(20px,env(safe-area-inset-top));
+  padding-bottom:max(20px,env(safe-area-inset-bottom));
   background:
     radial-gradient(ellipse at 50% 35%,#38215f88,transparent 55%),
     radial-gradient(ellipse at 15% 90%,#6d28d933,transparent 45%),
     #090812;
   transition:opacity .8s ease,visibility .8s ease;
+  overflow-y:auto;
 }
 
 #introScreen.exit {
@@ -99,7 +132,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
   text-align:center;
   border:1px solid #a78bfa35;
   border-radius:25px;
-  background:linear-gradient(145deg,#19152beF,#100e1df2);
+  background:linear-gradient(145deg,#19152bef,#100e1df2);
   box-shadow:0 25px 100px #0009,0 0 60px #8b5cf622;
   animation:introAppear .9s ease both;
 }
@@ -172,7 +205,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
   border-radius:12px;
   outline:none;
   text-align:center;
-  font-size:14px;
+  font-size:16px;
   transition:.2s;
 }
 
@@ -210,8 +243,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
   letter-spacing:2px;
 }
 
+/* APP */
+
 #app {
   display:flex;
+  height:100vh;
   height:100dvh;
   width:100%;
   overflow:hidden;
@@ -240,7 +276,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
   border-radius:50%;
   background:radial-gradient(circle,#8b5cf633,transparent 68%);
   pointer-events:none;
-  z-index:-1;
+  z-index:0;
   animation:ambientPulse 8s ease-in-out infinite;
 }
 
@@ -282,13 +318,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
   width:285px;
   min-width:285px;
   height:100%;
-  background:rgba(11,10,21,.92);
+  flex-shrink:0;
+  background:rgba(11,10,21,.96);
   backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
   border-right:1px solid var(--line);
   padding:24px 17px;
   display:flex;
   flex-direction:column;
-  transition:width .25s ease;
+  transition:width .25s ease,left .25s ease;
 }
 
 .brand {
@@ -370,6 +408,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
   overflow-y:auto;
   min-height:0;
   padding-right:3px;
+  overscroll-behavior:contain;
 }
 
 .character-list::-webkit-scrollbar,
@@ -425,6 +464,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
   margin-top:auto;
   border-top:1px solid var(--line);
   padding-top:15px;
+  flex-shrink:0;
 }
 
 .profile {
@@ -470,13 +510,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
 .topbar {
   height:72px;
   min-height:72px;
+  flex-shrink:0;
   padding:0 30px;
   border-bottom:1px solid var(--line);
   display:flex;
   align-items:center;
   justify-content:space-between;
-  background:rgba(9,8,18,.65);
+  background:rgba(9,8,18,.75);
   backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
   z-index:5;
 }
 
@@ -497,6 +539,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
 .icon-button {
   width:39px;
   height:39px;
+  flex-shrink:0;
   display:grid;
   place-items:center;
   border:1px solid var(--line);
@@ -517,6 +560,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
   min-height:0;
   min-width:0;
   overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
   padding:30px;
 }
 
@@ -559,6 +605,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
   font-size:clamp(24px,4vw,39px);
   max-width:550px;
   line-height:1.25;
+  overflow-wrap:anywhere;
 }
 
 .hero p {
@@ -630,6 +677,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
   transition:.25s;
   position:relative;
   overflow:hidden;
+  min-width:0;
 }
 
 .character-card:before {
@@ -734,6 +782,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
   width:100%;
   height:auto;
   min-height:0;
+  min-width:0;
   overflow:hidden;
   background:rgba(9,8,18,.12);
 }
@@ -745,7 +794,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
   align-items:center;
   gap:13px;
   border-bottom:1px solid var(--line);
-  background:#0d0b19a8;
+  background:#0d0b19e8;
   backdrop-filter:blur(15px);
 }
 
@@ -758,6 +807,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
   min-height:0;
   overflow-y:auto;
   overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
   padding:25px max(20px,calc((100% - 850px)/2));
   display:flex;
   flex-direction:column;
@@ -770,6 +820,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
   max-width:min(80%,650px);
   align-self:flex-start;
   animation:appear .25s ease;
+  min-width:0;
 }
 
 .message.mine {align-self:flex-end}
@@ -784,6 +835,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
   letter-spacing:.12px;
   white-space:pre-wrap;
   overflow-wrap:anywhere;
+  word-break:break-word;
   color:#eee9fa;
   box-shadow:0 5px 20px #0002;
 }
@@ -815,9 +867,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
 
 .composer-area {
   flex-shrink:0;
-  padding:15px 20px 22px;
+  padding:15px 20px max(22px,env(safe-area-inset-bottom));
   border-top:1px solid var(--line);
-  background:rgba(9,8,18,.95);
+  background:rgba(9,8,18,.97);
   backdrop-filter:blur(15px);
 }
 
@@ -846,7 +898,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
   background:transparent;
   color:white;
   padding:10px;
-  font-size:14px;
+  font-size:16px;
   line-height:1.7;
 }
 
@@ -881,6 +933,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
   border-radius:17px;
   padding:20px;
   margin-bottom:15px;
+  min-width:0;
 }
 
 .panel h3 {font-size:14px;margin-bottom:12px}
@@ -910,10 +963,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
   background:#ffffff06;
   border-radius:10px;
   font-size:11px;
+  min-width:0;
 }
 
-.memory-item span {flex:1;overflow-wrap:anywhere}
-.memory-item button {border:0;background:#ffffff10;border-radius:7px;padding:6px 9px}
+.memory-item span {flex:1;overflow-wrap:anywhere;min-width:0}
+.memory-item button {border:0;background:#ffffff10;border-radius:7px;padding:6px 9px;flex-shrink:0}
 
 .provider-row {display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}
 .provider-row:last-child {border:0}
@@ -923,49 +977,188 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
 
 .mobile-menu {display:none}
 
-#veil {position:fixed;inset:0;background:#0009;z-index:8;display:none}
-#veil.show {display:block}
+/* IMPORTANT: overlay is INSIDE #app.
+   It sits above the workspace but below the sidebar. */
 
-/* RESPONSIVE */
+#veil {
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,.68);
+  z-index:10;
+  display:none;
+  opacity:0;
+  transition:opacity .2s ease;
+  touch-action:manipulation;
+}
+
+#veil.show {
+  display:block;
+  opacity:1;
+}
+
+/* TABLET */
 
 @media(max-width:1100px) {
   .sidebar {width:255px;min-width:255px}
-  .stats-grid {grid-template-columns:repeat(2,1fr)}
-  .character-grid {grid-template-columns:repeat(2,1fr)}
+  .stats-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .character-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
+/* MOBILE */
+
 @media(max-width:650px) {
-  body {overflow:hidden}
+  html,body {
+    width:100%;
+    height:100%;
+    overflow:hidden;
+  }
+
+  #app {
+    width:100%;
+    height:100vh;
+    height:100dvh;
+    min-height:0;
+  }
+
   .sidebar {
-    position:fixed;
-    left:-285px;
+    position:absolute;
+    left:0;
     top:0;
     bottom:0;
-    width:275px;
-    min-width:275px;
+    height:100%;
+    width:min(285px,85vw);
+    min-width:0;
+    max-width:85vw;
+    padding:20px 15px;
+    padding-top:max(20px,env(safe-area-inset-top));
+    padding-bottom:max(15px,env(safe-area-inset-bottom));
     box-shadow:15px 0 50px #0008;
     z-index:11;
+    transform:translateX(-110%);
+    transition:transform .28s cubic-bezier(.2,.8,.2,1);
+    pointer-events:none;
+    visibility:hidden;
   }
-  .sidebar.mobile-open {left:0}
-  .mobile-menu {display:grid}
-  .topbar {padding:0 14px;height:62px;min-height:62px}
-  .content {padding:17px}
-  .hero {padding:23px;min-height:205px}
+
+  .sidebar.mobile-open {
+    transform:translateX(0);
+    pointer-events:auto;
+    visibility:visible;
+  }
+
+  .sidebar .nav-button,
+  .sidebar .character-button,
+  .sidebar .profile {
+    position:relative;
+    z-index:12;
+    touch-action:manipulation;
+  }
+
+  .mobile-menu {
+    display:grid;
+    width:38px;
+    height:38px;
+  }
+
+  .topbar {
+    padding:0 13px;
+    height:62px;
+    min-height:62px;
+  }
+
+  .top-left,.top-right {gap:8px}
+  .page-name {font-size:13px}
+  .status {font-size:10px;gap:6px}
+
+  .content {
+    padding:16px;
+    padding-bottom:max(20px,env(safe-area-inset-bottom));
+  }
+
+  .hero {
+    padding:23px 20px;
+    min-height:205px;
+    border-radius:19px;
+  }
+
   .hero:after {right:15px;font-size:90px}
-  .stats-grid {gap:9px}
+  .hero h1 {font-size:clamp(23px,7vw,31px)}
+  .hero p {font-size:12px;max-width:100%}
+  .hero-actions {gap:8px}
+  .hero-actions button {font-size:11px;padding:11px 13px}
+
+  .stats-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:9px;
+  }
+
   .stat-card {padding:14px}
   .stat-card strong {font-size:21px}
-  .character-grid,.quick-grid {grid-template-columns:1fr}
-  .performance-grid {grid-template-columns:1fr 1fr}
+
+  .character-grid,
+  .quick-grid {
+    grid-template-columns:minmax(0,1fr);
+  }
+
+  .performance-panel {padding:14px}
+  .performance-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
   .performance-item:last-child {grid-column:1/-1}
-  .chat-messages {padding:18px 13px}
-  .message {max-width:91%}
-  .composer-area {padding:10px}
-  .chat-heading {padding:13px}
+
+  .chat-layout {
+    flex:1;
+    min-height:0;
+    height:auto;
+  }
+
+  .chat-heading {
+    padding:12px;
+    min-height:65px;
+  }
+
+  .chat-messages {
+    padding:17px 12px;
+    gap:17px;
+  }
+
+  .message {max-width:92%}
+  .bubble {font-size:13px;padding:13px 15px;line-height:1.75}
+
+  .composer-area {
+    padding:10px 10px max(12px,env(safe-area-inset-bottom));
+  }
+
+  .composer {padding:7px;gap:7px}
+  .composer textarea {padding:9px;font-size:16px}
+  .send-button {width:41px;height:41px}
+  .composer-hint {font-size:8px}
+
   .page-title {font-size:21px}
-  .hero p {font-size:12px}
+  .page-description {font-size:11px;margin-bottom:18px}
+
+  .panel {padding:15px}
+  .setting-row {gap:9px}
+  .setting-row strong {font-size:11px}
+  .setting-row small {font-size:9px}
+
   .intro-card {padding:35px 23px}
 }
+
+/* SMALL PHONES */
+
+@media(max-width:380px) {
+  .content {padding:12px}
+  .hero {padding:19px 16px}
+  .hero-actions {flex-direction:column}
+  .hero-actions button {width:100%}
+  .stat-card {padding:11px}
+  .stat-card strong {font-size:19px}
+  .topbar {padding:0 9px}
+  .status {font-size:9px}
+  .chat-heading h2 {font-size:13px}
+  .chat-heading small {font-size:10px}
+}
+
+/* REDUCED MOTION */
 
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {
@@ -975,7 +1168,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
   }
 }
 
-.reduce-motion *, .reduce-motion *:before, .reduce-motion *:after {
+.reduce-motion *,
+.reduce-motion *:before,
+.reduce-motion *:after {
   animation:none!important;
   transition:none!important;
   scroll-behavior:auto!important;
@@ -985,7 +1180,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
 
 <body>
 
-<!-- FIRST-TIME WELCOME SCREEN -->
+<!-- WELCOME SCREEN -->
+
 <div id="introScreen">
   <div class="intro-stars">
     <span>✦</span><span>✧</span><span>✦</span><span>✧</span><span>✦</span>
@@ -995,10 +1191,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
     <div class="intro-symbol">✦</div>
     <div class="intro-brand">BEYONDERS</div>
     <div class="intro-subtitle">YOUR OWN UNIVERSE</div>
-
     <div class="intro-divider"></div>
-
     <div class="intro-welcome">Welcome, traveller.</div>
+
     <p class="intro-description">
       Every domain has its owner.<br>
       Before you enter, tell us what we should call you.
@@ -1078,7 +1273,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
   <main class="workspace">
     <header class="topbar">
       <div class="top-left">
-        <button class="icon-button mobile-menu" id="mobileMenu">☰</button>
+        <button class="icon-button mobile-menu" id="mobileMenu" aria-label="Open menu" aria-expanded="false">☰</button>
         <div class="page-name" id="topTitle">Dashboard</div>
       </div>
 
@@ -1087,7 +1282,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
           <span class="dot" id="serverDot"></span>
           <span id="serverStatus">Checking AI...</span>
         </div>
-        <button class="icon-button" id="settingsShortcut">⚙</button>
+        <button class="icon-button" id="settingsShortcut" aria-label="Settings">⚙</button>
       </div>
     </header>
 
@@ -1117,15 +1312,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
       </div>
     </section>
   </main>
+
+  <!-- FIXED MOBILE OVERLAY: MUST STAY INSIDE #app -->
+  <div id="veil" aria-hidden="true"></div>
+
 </div>
 
-<div id="veil"></div>
 <input type="file" id="filePicker" hidden>
 
 <script>
 "use strict";
 
-/* USER PROFILE / INTRO */
+/* USER PROFILE */
 
 const NAME_KEY = "beyonders_display_name";
 
@@ -1263,7 +1461,10 @@ people.forEach(person => {
 let visitor = localStorage.getItem("visitor");
 
 if (!visitor) {
-  visitor = crypto.randomUUID();
+  visitor = (crypto.randomUUID
+    ? crypto.randomUUID()
+    : "visitor-"+Date.now()+"-"+Math.random().toString(36).slice(2));
+
   localStorage.setItem("visitor",visitor);
 }
 
@@ -1290,6 +1491,7 @@ const db = new Promise((resolve,reject) => {
       dbRequest.result.createObjectStore("pics");
     }
   };
+
   dbRequest.onsuccess = () => resolve(dbRequest.result);
   dbRequest.onerror = reject;
 });
@@ -1385,6 +1587,31 @@ function scrollMessages() {
   messages.scrollTop = messages.scrollHeight;
 }
 
+/* MOBILE MENU */
+
+function closeMobileMenu() {
+  $("sidebar").classList.remove("mobile-open");
+  $("veil").classList.remove("show");
+  $("mobileMenu").setAttribute("aria-expanded","false");
+}
+
+function toggleMobileMenu() {
+  const open = !$("sidebar").classList.contains("mobile-open");
+
+  $("sidebar").classList.toggle("mobile-open",open);
+  $("veil").classList.toggle("show",open);
+  $("mobileMenu").setAttribute("aria-expanded",String(open));
+}
+
+$("mobileMenu").addEventListener("click",toggleMobileMenu);
+$("veil").addEventListener("click",closeMobileMenu);
+
+document.addEventListener("keydown",event => {
+  if (event.key === "Escape") closeMobileMenu();
+});
+
+/* PAGE NAVIGATION */
+
 function selectPage(name) {
   page = name;
   current = null;
@@ -1399,8 +1626,7 @@ function selectPage(name) {
     btn.classList.toggle("active",btn.dataset.page === name);
   });
 
-  $("sidebar").classList.remove("mobile-open");
-  $("veil").classList.remove("show");
+  closeMobileMenu();
 
   if (name === "dashboard") dashboard();
   if (name === "characters") characterGallery();
@@ -1440,11 +1666,12 @@ function openChat(person) {
     btn.classList.remove("active");
   });
 
-  $("sidebar").classList.remove("mobile-open");
-  $("veil").classList.remove("show");
-
+  closeMobileMenu();
   renderCurrent();
-  $("messageInput").focus();
+
+  if (window.matchMedia("(min-width:651px)").matches) {
+    $("messageInput").focus();
+  }
 }
 
 /* SIDEBAR */
@@ -1473,16 +1700,6 @@ function renderSidebar() {
 document.querySelectorAll("[data-page]").forEach(btn => {
   btn.addEventListener("click",() => selectPage(btn.dataset.page));
 });
-
-$("mobileMenu").onclick = () => {
-  $("sidebar").classList.toggle("mobile-open");
-  $("veil").classList.toggle("show");
-};
-
-$("veil").onclick = () => {
-  $("sidebar").classList.remove("mobile-open");
-  $("veil").classList.remove("show");
-};
 
 $("settingsShortcut").onclick = () => selectPage("settings");
 
@@ -1535,8 +1752,8 @@ function dashboard() {
   content.append(hero);
 
   const performancePanel = make("section","performance-panel");
-
   const performanceHeading = make("div","performance-heading");
+
   performanceHeading.append(
     make("h3","","System performance"),
     make("span","live-label","LIVE MONITOR")
@@ -1550,11 +1767,13 @@ function dashboard() {
     ["System status","systemPingValue","Checking...","Backend availability"]
   ].forEach(([label,id,value,description]) => {
     const item = make("div","performance-item");
+
     item.append(
       make("small","",label),
       Object.assign(make("strong","",value),{id}),
       make("span","subtext",description)
     );
+
     performanceGrid.append(item);
   });
 
@@ -1573,10 +1792,12 @@ function dashboard() {
   })[0];
 
   const statsHeading = make("div","section-heading");
+
   statsHeading.append(
     make("h2","","Your activity"),
     make("span","","Across all characters")
   );
+
   content.append(statsHeading);
 
   const stats = make("div","stats-grid");
@@ -1588,21 +1809,25 @@ function dashboard() {
     ["♛","Favourite",favourite.title]
   ].forEach(([icon,label,value]) => {
     const card = make("div","stat-card");
+
     card.append(
       make("div","stat-icon",icon),
       make("strong","",value),
       make("small","",label)
     );
+
     stats.append(card);
   });
 
   content.append(stats);
 
   const heading = make("div","section-heading");
+
   heading.append(
     make("h2","","Your characters"),
     button("View all →",() => selectPage("characters"),"secondary-button")
   );
+
   content.append(heading);
 
   const grid = make("div","character-grid");
@@ -1654,6 +1879,7 @@ function dashboard() {
 
 function characterGallery() {
   const content = $("content");
+
   content.replaceChildren(
     make("h1","page-title","Character Gallery"),
     make("p","page-description","Meet the personalities inside your domain.")
@@ -1871,7 +2097,9 @@ async function regenerate() {
   if (!current || busy) return;
 
   const list = saved.history[current];
-  const lastUser = list.findLastIndex(m => m.mine);
+  const lastUser = list.findLastIndex
+    ? list.findLastIndex(m => m.mine)
+    : list.map(m => m.mine).lastIndexOf(true);
 
   if (lastUser < 0) return;
 
@@ -1888,7 +2116,10 @@ function editLast() {
   if (!current || busy) return;
 
   const list = saved.history[current];
-  const index = list.findLastIndex(m => m.mine);
+
+  const index = list.findLastIndex
+    ? list.findLastIndex(m => m.mine)
+    : list.map(m => m.mine).lastIndexOf(true);
 
   if (index < 0) return;
 
@@ -1934,6 +2165,7 @@ async function memoryPage(person) {
   selectPage("characters");
 
   const content = $("content");
+
   content.replaceChildren(
     make("h1","page-title",person.title+" · Memory"),
     make("p","page-description","Things this character has saved from your conversations.")
@@ -1958,10 +2190,12 @@ async function memoryPage(person) {
 
     data.facts.forEach((fact,index) => {
       const row = make("div","memory-item");
+
       row.append(
         make("span","",fact),
         button("Delete",() => deleteMemory(person,index))
       );
+
       list.append(row);
     });
 
@@ -1978,6 +2212,7 @@ $("memoryShortcut").onclick = () => {
 
 function archives() {
   const content = $("content");
+
   content.replaceChildren(
     make("h1","page-title","Conversation Archives"),
     make("p","page-description","Your saved conversations, organised by character.")
@@ -1986,7 +2221,7 @@ function archives() {
   const search = Object.assign(make("input"),{
     type:"search",
     placeholder:"Search your conversations...",
-    style:"width:100%;padding:14px;background:#171527;color:white;border:1px solid #ffffff18;border-radius:12px;margin-bottom:18px"
+    style:"width:100%;padding:14px;background:#171527;color:white;border:1px solid #ffffff18;border-radius:12px;margin-bottom:18px;font-size:16px"
   });
 
   const results = make("div");
@@ -2038,6 +2273,7 @@ function archives() {
 
 function settingsPage() {
   const content = $("content");
+
   content.replaceChildren(
     make("h1","page-title","Settings"),
     make("p","page-description","Personalise your Beyonders Domain experience.")
@@ -2076,6 +2312,7 @@ function settingsPage() {
       showPicture("bg",file);
       await keep("bg",file);
     }),"secondary-button"),
+
     button("Reset background",async () => {
       showPicture("bg",null);
       await keep("bg",null);
@@ -2111,6 +2348,7 @@ function settingsPage() {
   controls.append(
     button("Export all conversations",exportAll,"secondary-button"),
     button("Import custom font",importFont,"secondary-button"),
+
     button(still ? "Enable animations":"Reduce animations",() => {
       still = !still;
       saved.still = still;
@@ -2147,6 +2385,7 @@ function settingsPage() {
 
 function chooseFile(accept,callback) {
   const picker = $("filePicker");
+
   picker.accept = accept;
   picker.value = "";
 
@@ -2201,13 +2440,16 @@ function downloadFile(filename,text) {
   setTimeout(() => URL.revokeObjectURL(url),1000);
 }
 
-/* SERVER STATUS AND PING */
+/* SERVER STATUS */
 
 async function checkServer() {
   const started = performance.now();
 
   try {
-    const response = await fetch("/health",{cache:"no-store"});
+    const response = await fetch("/health",{
+      cache:"no-store",
+      headers:{"Accept":"application/json"}
+    });
 
     if (!response.ok) throw new Error("Offline");
 
