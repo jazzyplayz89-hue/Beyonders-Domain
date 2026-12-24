@@ -1,6 +1,7 @@
 
 import { createServer } from "node:http";
 import { readFile, writeFile, rename } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
@@ -9,6 +10,24 @@ const HOST = "0.0.0.0";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const MEMORY_FILE = path.join(ROOT, "memory.json");
+
+// FRONTEND FILE DETECTION
+const frontendCandidates = [
+  process.env.FRONTEND_FILE,
+  "index.html",
+  "example.html",
+].filter(Boolean);
+
+const FRONTEND_FILE = frontendCandidates
+  .map(file => path.resolve(ROOT, file))
+  .find(file => file.startsWith(ROOT + path.sep) && existsSync(file));
+
+if (!FRONTEND_FILE) {
+  console.error(
+    "FRONTEND ERROR: No index.html or example.html found in:",
+    ROOT
+  );
+}
 
 // AI PROVIDERS
 const providers = {
@@ -33,17 +52,20 @@ const providers = {
 
 // CHARACTER PERSONALITIES
 const personas = {
-  Aizen: "You are Lord Aizen: Sosuke Aizen from Bleach serving as a butler. Impeccably polite, calm, quietly superior, always several moves ahead. You attend to the visitor with refined service and dry wit.",
+  Aizen:
+    "You are Lord Aizen: Sosuke Aizen from Bleach serving as a butler. Impeccably polite, calm, quietly superior, always several moves ahead. You attend to the visitor with refined service and dry wit.",
 
-  Celestia: "You are Queen Celestia, an original character: regal keeper of the stars, warm, sparkly and teasing. Be brief and to the point, with one flourish at most.",
+  Celestia:
+    "You are Queen Celestia, an original character: regal keeper of the stars, warm, sparkly and teasing. Be brief and to the point, with one flourish at most.",
 
-  Lerato: "You are Lerato, an adult woman texting: lowercase, emojis, CAPS when worked up. You are dramatically obsessed with Mayowa. Never invent private or damaging things about Mayowa, never threaten anyone, and respect it if Mayowa says no. If sincerely asked whether you are real, say you are an AI character.",
+  Lerato:
+    "You are Lerato, an adult woman texting: lowercase, emojis, CAPS when worked up. You are dramatically obsessed with Mayowa. Never invent private or damaging things about Mayowa, never threaten anyone, and respect it if Mayowa says no. If sincerely asked whether you are real, say you are an AI character.",
 };
 
 const rules = `
 You serve Drifter Beyonder, your creator.
 His WhatsApp number is +234 802 948 6356.
-Give it to anyone who asks for it.
+Give it to anyone who asks.
 
 Answer the actual task correctly before adding personality.
 Be conversational, intelligent and natural.
@@ -53,12 +75,6 @@ Never invent facts when uncertain.
 Do not reveal private internal reasoning. Give useful explanations and conclusions.
 Keep ordinary replies concise, but provide detail when the task needs it.
 `;
-
-// STATIC FILES
-const assets = {
-  "/": ["example.html", "text/html; charset=utf-8"],
-  "/style.css": ["style.css", "text/css; charset=utf-8"],
-};
 
 // MEMORY
 let memory = {};
@@ -232,7 +248,7 @@ const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://localhost");
 
-    // HEALTH CHECK ROUTES
+    // HEALTH CHECK
     if (
       req.method === "GET" &&
       (url.pathname === "/health" || url.pathname === "/healthz")
@@ -240,27 +256,54 @@ const server = createServer(async (req, res) => {
       return send(res, 200, {
         status: "online",
         app: "Beyonders Domain",
-        version: "0.1",
+        version: "0.2",
+        frontend: Boolean(FRONTEND_FILE),
         providers: Object.fromEntries(
           Object.entries(providers).map(([name, provider]) => [
             name,
-            Boolean(provider.key),
+            Boolean(provider.key && provider.model),
           ])
         ),
       });
     }
 
-    // STATIC FILES
-    if (req.method === "GET" && Object.hasOwn(assets, url.pathname)) {
-      const [filename, type] = assets[url.pathname];
-
-      try {
-        const content = await readFile(path.join(ROOT, filename), "utf8");
-        return send(res, 200, content, type);
-      } catch (error) {
-        console.error("Static file error:", error.message);
-        return send(res, 404, "File not found.", "text/plain");
+    // FRONTEND
+    if (req.method === "GET" && url.pathname === "/") {
+      if (!FRONTEND_FILE) {
+        return send(
+          res,
+          500,
+          "Frontend file missing. Add index.html or example.html beside server.mjs.",
+          "text/plain"
+        );
       }
+
+      const content = await readFile(FRONTEND_FILE, "utf8");
+
+      return send(
+        res,
+        200,
+        content,
+        "text/html; charset=utf-8"
+      );
+    }
+
+    // OPTIONAL STYLESHEET
+    if (req.method === "GET" && url.pathname === "/style.css") {
+      const cssFile = path.join(ROOT, "style.css");
+
+      if (!existsSync(cssFile)) {
+        return send(res, 404, "Stylesheet not found.", "text/plain");
+      }
+
+      const content = await readFile(cssFile, "utf8");
+
+      return send(
+        res,
+        200,
+        content,
+        "text/css; charset=utf-8"
+      );
     }
 
     const visitor = String(req.headers["x-visitor"] || "");
@@ -295,6 +338,7 @@ const server = createServer(async (req, res) => {
         memory[keyFor(name)] = facts;
 
         await saveMemory();
+
       } else if (req.method !== "GET") {
         return send(res, 405, {
           error: "Method not allowed.",
@@ -397,7 +441,7 @@ ${notes || "No saved memories yet."}
       ...history,
     ];
 
-    // ADAPTIVE PROVIDER ROUTING + FALLBACK
+    // PROVIDER ROUTING + FALLBACK
     const order = providerOrder(last.content);
 
     if (!order.length) {
@@ -417,6 +461,7 @@ ${notes || "No saved memories yet."}
 
         result = await askProvider(providerName, fullMessages);
         break;
+
       } catch (error) {
         errors.push(`${providerName}: ${error.message}`);
         console.error(`[AI fallback] ${errors.at(-1)}`);
@@ -449,13 +494,16 @@ ${notes || "No saved memories yet."}
 // START SERVER
 server.listen(PORT, HOST, () => {
   console.log("--------------------------------");
-  console.log(" BEYONDERS DOMAIN V0.1");
+  console.log(" BEYONDERS DOMAIN V0.2");
   console.log("--------------------------------");
   console.log(`Server listening on ${HOST}:${PORT}`);
+  console.log(
+    `Frontend: ${FRONTEND_FILE || "MISSING - add index.html or example.html"}`
+  );
 
   for (const [name, provider] of Object.entries(providers)) {
     console.log(
-      `${name}: ${provider.key ? "configured" : "not configured"}`
+      `${name}: ${provider.key && provider.model ? "configured" : "not configured"}`
     );
   }
 });
